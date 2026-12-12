@@ -72,10 +72,11 @@
         <span class="toc__count">${LISTS[c.id].length}</span>
       </a></li>`).join('');
     $('#menuNav').innerHTML = COLLECTIONS.map((c, i) => `
-      <a class="menu__link" href="#cap-${c.id}">
+      <a class="menu__link" href="#cap-${c.id}" data-col="${c.id}">
         <span class="menu__num">${pad(i + 1)}</span>
         <span class="menu__name">${c.name}</span>
         <span class="menu__count">${LISTS[c.id].length} piezas</span>
+        <span class="menu__here">Estás aquí</span>
       </a>`).join('');
   }
 
@@ -113,14 +114,16 @@
   }
 
   /* ---------- Cabecera: se muestra fuera de la portada y nombra el capítulo ---------- */
+  // Capítulo que se está viendo (para marcarlo en el menú). null en portada, índice y contratapa.
+  let currentCol = null;
+
   function bindTopbar() {
-    const topbar = $('#topbar'), head = $('#runningHead');
+    const topbar = $('#topbar');
     new IntersectionObserver(([e]) => topbar.classList.toggle('is-on', !e.isIntersecting), { threshold: 0.15 })
       .observe($('#portada'));
     const io = new IntersectionObserver(entries => entries.forEach(e => {
       if (!e.isIntersecting) return;
-      const col = e.target.dataset.col;
-      head.textContent = col ? colById[col].name : 'Índice';
+      currentCol = e.target.dataset.col || null;
     }), { rootMargin: '-8% 0px -88% 0px' });
     document.querySelectorAll('.toc, .chapter, .pages, .backcover').forEach(s => io.observe(s));
   }
@@ -131,12 +134,21 @@
   function openMenu(on) {
     const m = $('#menu');
     if (on) {
+      markCurrent();
       m.hidden = false; lock(true);
       requestAnimationFrame(() => m.classList.add('is-open'));
     } else {
       m.classList.remove('is-open'); lock(!$('#detail').hidden);
       setTimeout(() => { m.hidden = true; $('#searchInput').value = ''; runSearch(''); }, 320);
     }
+  }
+
+  function markCurrent() {
+    document.querySelectorAll('.menu__link').forEach(l => {
+      const on = l.dataset.col === currentCol;
+      l.classList.toggle('is-current', on);
+      if (on) l.setAttribute('aria-current', 'location'); else l.removeAttribute('aria-current');
+    });
   }
 
   function runSearch(q) {
@@ -155,24 +167,20 @@
     $('#searchInput').addEventListener('input', e => runSearch(e.target.value));
   }
 
-  /* ---------- Ficha ---------- */
-  let current = null;
+  /* ---------- Ficha ----------
+     La ficha solo se abre y se cierra (botón ×, Escape o "atrás" del celular).
+     Al cerrarla, la página vuelve exactamente a donde estaba. */
+  let savedScroll = 0;
 
-  function fillDetail(p, dir = 0) {
-    current = p;
+  function fillDetail(p) {
     const c = colById[p.collection];
-    const list = LISTS[p.collection];
     $('#detail').dataset.col = p.collection;
     $('#detailStage').className = `detail__stage t-${p.collection}`;
     $('#detailGhost').textContent = c.ghost;
     $('#detailGhost').style.fontSize = ghostSize(c.ghost, 52, 22);
     $('#detailFolio').textContent = `${c.name} · N° ${pad(p.num)}`;
-
     const img = $('#detailImg');
-    img.classList.remove('turn-next', 'turn-prev');
     img.src = p.img; img.alt = `Casio ${p.model}`;
-    if (dir) { void img.offsetWidth; img.classList.add(dir > 0 ? 'turn-next' : 'turn-prev'); }
-
     $('#detailCollection').textContent = c.line;
     $('#detailModel').textContent = p.model;
     $('#detailSub').textContent = p.sub;
@@ -181,9 +189,6 @@
     $('#specLine').textContent = `${c.name} · ${c.line}`;
     $('#specStyle').textContent = p.sub;
     $('#specCode').textContent = p.code || 'A confirmar';
-    $('#turnCount').innerHTML = `<b>${pad(p.num)}</b> / ${pad(list.length)}`;
-    $('#prevBtn').disabled = p.num === 1;
-    $('#nextBtn').disabled = p.num === list.length;
     setSpecs(false);
     $('#detailScroll').scrollTop = 0;
   }
@@ -196,23 +201,13 @@
 
   function openDetail(id, push = true) {
     const p = byId[id];
-    if (!p) return;
     const d = $('#detail');
+    if (!p || !d.hidden) return;
+    savedScroll = window.scrollY;
     fillDetail(p);
     if (push) history.pushState({ ficha: true }, '', `#/${id}`);
-    if (d.hidden) {
-      d.hidden = false; lock(true);
-      requestAnimationFrame(() => d.classList.add('is-open'));
-    }
-  }
-
-  // Pasar de página dentro del capítulo (no suma entradas al historial)
-  function turn(dir) {
-    if (!current) return;
-    const next = LISTS[current.collection][current.num - 1 + dir];
-    if (!next) return;
-    fillDetail(next, dir);
-    history.replaceState(history.state, '', `#/${next.id}`);
+    d.hidden = false; lock(true);
+    requestAnimationFrame(() => d.classList.add('is-open'));
   }
 
   function closeDetail(fromPop = false) {
@@ -220,43 +215,23 @@
     if (d.hidden) return;
     if (!fromPop && history.state?.ficha) { history.back(); return; } // popstate termina de cerrar
     if (!fromPop) history.replaceState(null, '', location.pathname);
-    d.classList.remove('is-open'); d.style.transform = '';
+    d.classList.remove('is-open');
     lock(!$('#menu').hidden);
+    window.scrollTo(0, savedScroll); // vuelve al mismo punto de la página
     setTimeout(() => { d.hidden = true; }, 420);
   }
 
   function bindDetail() {
-    const d = $('#detail'), sc = $('#detailScroll');
     $('#detailClose').addEventListener('click', () => closeDetail());
-    $('#prevBtn').addEventListener('click', () => turn(-1));
-    $('#nextBtn').addEventListener('click', () => turn(1));
     $('#moreBtn').addEventListener('click', () => {
       const open = $('#moreBtn').getAttribute('aria-expanded') !== 'true';
       setSpecs(open);
-      if (open) setTimeout(() => $('#specsWrap').scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 160);
-    });
-
-    // Gestos: deslizar a los lados = pasar de página; hacia abajo desde arriba = cerrar
-    let x0, y0, axis, dy;
-    sc.addEventListener('touchstart', e => {
-      x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; axis = null; dy = 0;
-    }, { passive: true });
-    sc.addEventListener('touchmove', e => {
-      const dx = e.touches[0].clientX - x0, ddy = e.touches[0].clientY - y0;
-      if (!axis && Math.hypot(dx, ddy) > 10) {
-        axis = Math.abs(dx) > Math.abs(ddy) ? 'x' : (sc.scrollTop <= 0 && ddy > 0 ? 'y' : 'scroll');
-      }
-      if (axis === 'y') { dy = Math.max(0, ddy); d.style.transition = 'none'; d.style.transform = `translateY(${dy * 0.6}px)`; }
-    }, { passive: true });
-    sc.addEventListener('touchend', e => {
-      if (axis === 'x') {
-        const dx = e.changedTouches[0].clientX - x0;
-        if (Math.abs(dx) > 50) turn(dx < 0 ? 1 : -1);
-      }
-      if (axis === 'y') {
-        d.style.transition = '';
-        if (dy > 110) closeDetail(); else d.style.transform = '';
-      }
+      // muestra los detalles desplazando solo la ficha (nunca la página de atrás)
+      if (open) setTimeout(() => {
+        const sc = $('#detailScroll');
+        const extra = $('#specsWrap').getBoundingClientRect().bottom - sc.getBoundingClientRect().bottom + 16;
+        if (extra > 0) sc.scrollBy({ top: extra, behavior: reduceMotion ? 'auto' : 'smooth' });
+      }, 460);
     });
   }
 
@@ -289,14 +264,13 @@
     document.addEventListener('keydown', e => {
       const inDetail = !$('#detail').hidden;
       if (e.key === 'Escape') { if (inDetail) closeDetail(); else if (!$('#menu').hidden) openMenu(false); }
-      if (inDetail && e.key === 'ArrowRight') turn(1);
-      if (inDetail && e.key === 'ArrowLeft') turn(-1);
     });
 
     $('#coverCount').textContent = PRODUCTS.length;
   }
 
   /* ---------- Inicio ---------- */
+  if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
   renderToc();
   renderCatalog();
   observeReveal(document);
