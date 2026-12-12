@@ -1,5 +1,5 @@
 /* AETERNA · Catálogo (mobile)
-   Portada → Índice → Capítulos (Casio, Dama, Íconos, G-SHOCK) → Contratapa.
+   Portada → Capítulos (Casio, Dama, Íconos, G-SHOCK) → Contratapa.
    Sin dependencias. Los productos vienen de js/data.js */
 (() => {
   'use strict';
@@ -63,14 +63,7 @@
     </button>`;
 
   /* ---------- Índice ---------- */
-  function renderToc() {
-    $('#tocList').innerHTML = COLLECTIONS.map((c, i) => `
-      <li><a class="toc__row" href="#cap-${c.id}">
-        <span class="toc__num">${pad(i + 1)}</span>
-        <span class="toc__name">${c.name}<small>${c.line}</small></span>
-        <span class="toc__dots" aria-hidden="true"></span>
-        <span class="toc__count">${LISTS[c.id].length}</span>
-      </a></li>`).join('');
+  function renderMenu() {
     $('#menuNav').innerHTML = COLLECTIONS.map((c, i) => `
       <a class="menu__link" href="#cap-${c.id}" data-col="${c.id}">
         <span class="menu__num">${pad(i + 1)}</span>
@@ -106,7 +99,7 @@
     const io = new IntersectionObserver(entries => entries.forEach(e => {
       if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); }
     }), { rootMargin: '0px 0px -8% 0px' });
-    root.querySelectorAll('.card, .chapter, .toc__row').forEach((el, k) => {
+    root.querySelectorAll('.card, .chapter').forEach((el, k) => {
       el.classList.add('reveal');
       if (el.classList.contains('card')) el.style.setProperty('--d', `${(k % 2) * 80}ms`);
       io.observe(el);
@@ -114,7 +107,7 @@
   }
 
   /* ---------- Cabecera: se muestra fuera de la portada y nombra el capítulo ---------- */
-  // Capítulo que se está viendo (para marcarlo en el menú). null en portada, índice y contratapa.
+  // Capítulo que se está viendo (para marcarlo en el menú). null en portada y contratapa.
   let currentCol = null;
 
   function bindTopbar() {
@@ -125,7 +118,7 @@
       if (!e.isIntersecting) return;
       currentCol = e.target.dataset.col || null;
     }), { rootMargin: '-8% 0px -88% 0px' });
-    document.querySelectorAll('.toc, .chapter, .pages, .backcover').forEach(s => io.observe(s));
+    document.querySelectorAll('.chapter, .pages, .backcover').forEach(s => io.observe(s));
   }
 
   /* ---------- Menú índice + búsqueda ---------- */
@@ -271,7 +264,7 @@
 
   /* ---------- Inicio ---------- */
   if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
-  renderToc();
+  renderMenu();
   renderCatalog();
   observeReveal(document);
   bindTopbar();
