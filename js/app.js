@@ -1,5 +1,5 @@
 /* AETERNA · Catálogo (mobile)
-   Portada → Índice → Capítulos (Dama, Íconos, Casio, G-SHOCK) → Contratapa.
+   Portada → Índice → Capítulos (Casio, Dama, Íconos, G-SHOCK) → Contratapa.
    Sin dependencias. Los productos vienen de js/data.js */
 (() => {
   'use strict';
@@ -7,28 +7,24 @@
   /* ---------- Capítulos (el orden de esta lista es el orden del catálogo) ---------- */
   const COLLECTIONS = [
     {
+      id: 'casio', name: 'Casio', line: 'Línea MTP · Caballero', ghost: 'CASIO',
+      tagline: 'La elegancia que no pasa de moda',
+      desc: 'Analógicos de cuarzo para caballero. Diseño sobrio en acero y cuero, para todos los días.',
+    },
+    {
       id: 'dama', name: 'Dama', line: 'Línea LTP', ghost: 'DAMA',
       tagline: 'Delicadeza en cada detalle',
       desc: 'Analógicos de tamaño compacto, pensados para la muñeca femenina. Del acero clásico al dorado.',
-      featured: 'ltp-1128n-9a',
     },
     {
       id: 'iconos', name: 'Íconos', line: 'Vintage & Sport', ghost: 'ÍCONOS',
       tagline: 'Los clásicos que todos reconocen',
       desc: 'Digitales vintage, deportivos y modelos esenciales. El Casio de siempre, en su mejor versión.',
-      featured: 'b-640wd-1av',
-    },
-    {
-      id: 'casio', name: 'Casio', line: 'Línea MTP · Caballero', ghost: 'CASIO',
-      tagline: 'La elegancia que no pasa de moda',
-      desc: 'Analógicos de cuarzo para caballero. Diseño sobrio en acero y cuero, para todos los días.',
-      featured: 'mtp-b145d-3av',
     },
     {
       id: 'gshock', name: 'G-SHOCK', line: 'Resistencia extrema', ghost: 'G-SHOCK',
       tagline: 'Hecho para resistir',
       desc: 'Resistencia a golpes y construcción robusta. El reloj más duro de Casio.',
-      featured: 'ga100-1a2dr',
     },
   ];
 
@@ -87,14 +83,8 @@
   function renderCatalog() {
     $('#catalog').innerHTML = COLLECTIONS.map((c, i) => {
       const list = LISTS[c.id];
-      const hero = byId[c.featured];
-      const pager = COLLECTIONS.map((x, k) =>
-        `<a href="#cap-${x.id}" class="${k === i ? 'is-active' : k < i ? 'is-past' : ''}" aria-label="${x.name}"></a>`).join('');
       return `
         <section class="chapter t-${c.id}" id="cap-${c.id}" data-col="${c.id}">
-          <span class="chapter__ghost" style="font-size:${ghostSize(c.ghost, 62, 24)}" aria-hidden="true">${c.ghost}</span>
-          <img class="chapter__watch" src="${hero.img}" alt="Casio ${hero.model}" loading="lazy">
-          <nav class="chapter__pager" aria-label="Capítulos">${pager}</nav>
           <div class="chapter__text">
             <p class="chapter__kicker">Capítulo ${pad(i + 1)}</p>
             <h2 class="chapter__title">${c.name}</h2>
@@ -104,7 +94,7 @@
         </section>
         <section class="pages" data-col="${c.id}" aria-label="Piezas de ${c.name}">
           <p class="pages__intro">${c.desc}</p>
-          <div class="grid">${list.map((p, k) => card(p, k === 0 ? 'card--hero' : '')).join('')}</div>
+          <div class="grid">${list.map(p => card(p)).join('')}</div>
         </section>`;
     }).join('');
   }
