@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#00122f">
+  <meta name="description" content="AETERNA · La mecánica del estilo. Catálogo de relojes Casio originales.">
+  <title>AETERNA · Catálogo de relojes</title>
+  <link rel="icon" type="image/png" sizes="32x32" href="img/marca/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="512x512" href="img/marca/icon-512.png">
+  <link rel="apple-touch-icon" href="img/marca/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+  <!-- Cabecera de página: aparece al dejar la portada -->
+  <header class="topbar" id="topbar">
+    <a class="brand" href="#indice" aria-label="AETERNA, ir al índice">
+      <img src="img/marca/aeterna-emblema.png" alt="" width="28" height="28">
+      <span class="brand__name">AETERNA</span>
+    </a>
+    <button class="topbar__index" id="openIndex" aria-label="Abrir índice">
+      <span class="topbar__chapter" id="runningHead"></span>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16M8 16h12"/></svg>
+    </button>
+  </header>
+
+  <main>
+    <!-- PORTADA -->
+    <section class="cover" id="portada">
+      <div class="cover__frame" aria-hidden="true"></div>
+      <p class="cover__edition">Catálogo · Edición 2026</p>
+      <img class="cover__logo" src="img/marca/aeterna-logo.png" alt="AETERNA · La mecánica del estilo" width="573" height="490" fetchpriority="high">
+      <div class="cover__foot">
+        <p class="cover__line">Casio Original</p>
+        <p class="cover__meta"><span id="coverCount">76</span> piezas · Lista de precios</p>
+        <a class="cover__open" href="#indice" aria-label="Abrir el catálogo">
+          <span>Abrir catálogo</span>
+          <i aria-hidden="true"></i>
+        </a>
+      </div>
+    </section>
+
+    <!-- ÍNDICE -->
+    <section class="toc" id="indice">
+      <p class="eyebrow">Contenido</p>
+      <h1 class="toc__title">Índice</h1>
+      <ol class="toc__list" id="tocList"></ol>
+      <p class="toc__note">Precios expresados en pesos argentinos (ARS).<br>Fotografías ilustrativas.</p>
+    </section>
+
+    <!-- CAPÍTULOS -->
+    <div id="catalog"></div>
+
+    <!-- CONTRATAPA -->
+    <footer class="backcover">
+      <img class="backcover__emblem" src="img/marca/aeterna-emblema.png" alt="" width="96" height="96" loading="lazy">
+      <p class="backcover__name">AETERNA</p>
+      <p class="backcover__tag">La mecánica del estilo</p>
+      <p class="backcover__legal">Precios expresados en pesos argentinos (ARS), sujetos a modificación sin previo aviso. Fotografías ilustrativas. Todos los relojes son Casio originales.</p>
+      <p class="backcover__year">© 2026 AETERNA</p>
+    </footer>
+  </main>
+
+  <!-- MENÚ ÍNDICE + BÚSQUEDA -->
+  <div class="menu" id="menu" hidden role="dialog" aria-modal="true" aria-label="Índice">
+    <div class="menu__head">
+      <img src="img/marca/aeterna-emblema.png" alt="" width="34" height="34">
+      <button class="icon-btn" id="closeIndex" aria-label="Cerrar índice">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <label class="menu__search">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
+      <input id="searchInput" type="search" autocomplete="off" placeholder="Buscar un modelo" aria-label="Buscar un modelo">
+    </label>
+    <nav class="menu__nav" id="menuNav" aria-label="Capítulos"></nav>
+    <div class="menu__results" id="menuResults" hidden>
+      <p class="menu__meta" id="searchMeta"></p>
+      <div class="grid" id="searchResults"></div>
+    </div>
+  </div>
+
+  <!-- FICHA DE PRODUCTO -->
+  <div class="detail" id="detail" hidden role="dialog" aria-modal="true" aria-labelledby="detailModel">
+    <div class="detail__scroll" id="detailScroll">
+      <div class="detail__stage" id="detailStage">
+        <span class="detail__ghost" id="detailGhost" aria-hidden="true"></span>
+        <p class="detail__folio" id="detailFolio"></p>
+        <img class="detail__img" id="detailImg" alt="">
+        <span class="detail__floor" aria-hidden="true"></span>
+      </div>
+      <div class="detail__body">
+        <p class="eyebrow" id="detailCollection"></p>
+        <h2 class="detail__model" id="detailModel"></h2>
+        <p class="detail__sub" id="detailSub"></p>
+        <span class="rule" aria-hidden="true"></span>
+        <p class="detail__price" id="detailPrice"></p>
+
+        <button class="more" id="moreBtn" aria-expanded="false" aria-controls="specsWrap">
+          <span>Ver detalles</span>
+          <i aria-hidden="true"></i>
+        </button>
+        <div class="specs-wrap" id="specsWrap">
+          <dl class="specs">
+            <div><dt>Marca</dt><dd>Casio</dd></div>
+            <div><dt>Modelo</dt><dd id="specModel"></dd></div>
+            <div><dt>Colección</dt><dd id="specLine"></dd></div>
+            <div><dt>Estilo</dt><dd id="specStyle"></dd></div>
+            <div><dt>Código</dt><dd id="specCode"></dd></div>
+            <div><dt>Autenticidad</dt><dd>Casio original</dd></div>
+          </dl>
+        </div>
+      </div>
+    </div>
+
+    <nav class="turn" aria-label="Pasar de página">
+      <button id="prevBtn" aria-label="Pieza anterior">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+      </button>
+      <span class="turn__count" id="turnCount"></span>
+      <button id="nextBtn" aria-label="Pieza siguiente">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+      </button>
+    </nav>
+
+    <button class="detail__close" id="detailClose" aria-label="Cerrar ficha">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+  </div>
+
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
