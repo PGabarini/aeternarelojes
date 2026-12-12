@@ -66,28 +66,24 @@ svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width:
   --sky: linear-gradient(180deg, #a98682 0%, #d2b2aa 30%, #ecd5ca 52%, #f6e6da 58%, #d8bcb2 61%, #b59590 76%, #8c706e 100%);
   --glow: rgba(255, 240, 228, .8);
   --ghost: rgba(255, 255, 255, .36);
-  --card: radial-gradient(110% 85% at 50% 30%, #fff 0%, #f6ede9 55%, #ecdfd9 100%);
 }
 .t-iconos {
   --band: linear-gradient(160deg, #8c8262 0%, #635c45 55%, #3f3a2b 100%);
   --sky: linear-gradient(180deg, #5f5c46 0%, #9d9474 30%, #cfc3a3 52%, #e9dfc4 58%, #bfb090 61%, #8f8467 76%, #57513d 100%);
   --glow: rgba(255, 244, 214, .7);
   --ghost: rgba(255, 255, 255, .3);
-  --card: radial-gradient(110% 85% at 50% 30%, #fff 0%, #f1ecdf 55%, #e5ddcb 100%);
 }
 .t-casio {
   --band: linear-gradient(160deg, #34548a 0%, #1b3263 55%, #0b1b3d 100%);
   --sky: linear-gradient(180deg, #1b3263 0%, #4e6a98 30%, #a9b5c6 52%, #e6dccb 58%, #9eaabd 61%, #4b5f85 76%, #0d1f45 100%);
   --glow: rgba(255, 236, 206, .75);
   --ghost: rgba(255, 255, 255, .26);
-  --card: radial-gradient(110% 85% at 50% 30%, #fff 0%, #eceff3 55%, #dde2e9 100%);
 }
 .t-gshock {
   --band: linear-gradient(160deg, #0f2547 0%, #07111f 55%, #020408 100%);
   --sky: linear-gradient(180deg, #010308 0%, #050d1a 34%, #0b2042 54%, #1a4a8c 59%, #0a1a30 62%, #050b15 80%, #010205 100%);
   --glow: rgba(46, 128, 255, .55);
   --ghost: rgba(120, 170, 255, .15);
-  --card: radial-gradient(110% 85% at 50% 30%, #34404f 0%, #1a222d 60%, #10151c 100%);
 }
 
 /* ---------- Cabecera ---------- */
@@ -211,8 +207,9 @@ svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width:
   position: relative; display: block; min-width: 0; aspect-ratio: 4 / 5; overflow: hidden;
   container-type: inline-size;
   text-align: left; color: var(--navy-ink);
-  background: var(--card, #fff);
+  background: radial-gradient(120% 90% at 50% 42%, #fff 55%, #f6f6f4 100%);
   border-radius: 4px;
+  box-shadow: 0 1px 2px rgba(11, 26, 54, .06), 0 10px 24px -14px rgba(11, 26, 54, .28);
   transition: box-shadow .3s var(--ease);
 }
 .card:focus-visible { outline: 1px solid var(--gold); outline-offset: 3px; }
@@ -262,15 +259,12 @@ svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width:
 }
 .card:active .card__img { transform: scale(.96); }
 
-.card[data-col="dama"]   { --card: radial-gradient(110% 85% at 50% 45%, #fff 0%, #f6ede9 55%, #ecdfd9 100%); }
-.card[data-col="iconos"] { --card: radial-gradient(110% 85% at 50% 45%, #fff 0%, #f1ecdf 55%, #e5ddcb 100%); }
-.card[data-col="casio"]  { --card: radial-gradient(110% 85% at 50% 45%, #fff 0%, #eceff3 55%, #dde2e9 100%); }
-.card[data-col="gshock"] { --card: radial-gradient(110% 85% at 50% 45%, #34404f 0%, #1a222d 60%, #10151c 100%); }
-.card[data-col="gshock"] { color: var(--paper); }
-.card[data-col="gshock"] .card__brand { color: rgba(246, 242, 234, .55); }
-.card[data-col="gshock"] .card__cta { border-color: rgba(239, 213, 143, .5); color: var(--gold-light); }
-.card[data-col="gshock"]:active .card__cta { background: var(--gold-light); color: var(--navy-deep); }
-.card[data-col="gshock"] .card__img { filter: drop-shadow(0 12px 16px rgba(0, 0, 0, .5)); }
+/* Fondo de cada capítulo: el color de la colección va en la sección, las tarjetas son blancas */
+.pages[data-col="casio"]  { background: #e4ebf3; }
+.pages[data-col="dama"]   { background: #f3e5e1; }
+.pages[data-col="iconos"] { background: #eee7d8; }
+.pages[data-col="gshock"] { background: linear-gradient(180deg, #0b1a33 0%, #07111f 100%); }
+.pages[data-col="gshock"] .pages__intro { color: rgba(246, 242, 234, .9); }
 
 .reveal.card { opacity: 0; transform: translateY(18px); transition: opacity .8s var(--ease) var(--d, 0ms), transform .8s var(--ease) var(--d, 0ms); }
 .reveal.card.is-in { opacity: 1; transform: none; }
